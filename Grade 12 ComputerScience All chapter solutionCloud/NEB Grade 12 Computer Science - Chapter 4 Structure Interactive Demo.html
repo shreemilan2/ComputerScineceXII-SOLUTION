@@ -19,6 +19,7 @@ h1{font-size:28px;margin:4px 0}.q{color:#1F3A8A;font-size:21px;font-weight:bold;
 .scr i{color:#7CFC9A;font-style:normal}
 .lab{font-size:14px;color:#A11D1D;font-weight:bold;margin-top:6px}
 .st{border-collapse:collapse;min-width:420px}.st th{background:#1F3A8A;color:#fff;padding:4px 12px;text-align:left}.st td{border:1px solid #1F3A8A;padding:5px 12px;font-family:Menlo,Consolas,monospace;font-size:15px;background:#DCE8FF;min-width:90px;height:22px}.st td:first-child{background:#EEF2FB;color:#333}.st td.v span{color:#14532D;font-weight:bold}.st td.hl{background:#FFF1C2;animation:pop .6s}
+.vars{margin:4px 0 6px}.var{display:inline-block;border:2px solid #1F3A8A;border-radius:6px;padding:3px 12px;margin-right:10px;font-family:Menlo,Consolas,monospace;font-size:17px;background:#EEF2FB}.var b{color:#A11D1D}.var.hl{background:#FFF1C2;animation:pop .6s}.cond{font-family:Menlo,Consolas,monospace;font-size:16px;font-weight:bold;padding:3px 10px;border-radius:6px}.cond.ok{color:#14532D;background:#D9F2DC}.cond.no{color:#A11D1D;background:#F8D7D7}
 .note{font-size:15px;color:#333;margin-top:6px}
 </style></head><body>
 <h1>Chapter 4: Programming in C</h1>
@@ -71,21 +72,28 @@ function run(k){var b=document.getElementById('b'+k),p=document.getElementById('
  if(b.className.indexOf('on')>=0){T[k].forEach(clearTimeout);T[k]=[];p.innerHTML='';b.className='ic';b.innerHTML='&#9654;';if(k==2)clearMem();return}
  b.className='ic on';b.innerHTML='&#9208;';
  if(k==1){p.innerHTML='<div><div class="t">struct Employee (one box: the template and the memory emp[0], emp[1])</div><table class="st"><tr><th>struct Employee</th><th>emp[0]</th><th>emp[1]</th></tr><tr><td>char name[50]</td><td class="v" id="m00"><span></span></td><td class="v" id="m10"><span></span></td></tr><tr><td>float salary</td><td class="v" id="m01"><span></span></td><td class="v" id="m11"><span></span></td></tr><tr><td>char post[50]</td><td class="v" id="m02"><span></span></td><td class="v" id="m12"><span></span></td></tr></table><div class="note">The structure groups name, salary and post under one name. emp[100] is an array of this structure; only emp[0] and emp[1] are used because n = 2. The columns are empty at first. Click the icon of Loop 1 to fill them. Click the icon of Loop 2 to read from them.</div></div>'}
- if(k==2){open1();clearMem();p.innerHTML='<div><div class="t">Loop 1: the user types, the data goes into the boxes at the top</div><div class="lab">User screen</div><div class="scr" id="s2"></div><div class="note" id="n2">Each scanf() takes the typed value and stores it in one field of emp[i].</div></div>';
-  var out='Enter number of employees: <i>2</i>\n',t=500;later(2,t,function(){scr('s2',out)});
-  for(var i=0;i<2;i++){(function(i){
-   later(2,t+=900,function(){out+='\nEmployee '+(i+1)+'\n';scr('s2',out)});
-   for(var j=0;j<3;j++){(function(j){var lbl=['Enter Name: ','Enter Salary: ','Enter Post: '][j];
-    later(2,t+=900,function(){out+=lbl+'<i>'+D[i][j]+'</i>\n';scr('s2',out);document.getElementById('n2').textContent='scanf() stores "'+D[i][j]+'" in emp['+i+'].'+F[j]+' (see the box at the top)'});
-    later(2,t+=700,function(){setF(i,j,D[i][j])});})(j)}
-  })(i)}}
- if(k==3){open1();for(var i=0;i<2;i++)for(var j=0;j<3;j++){var e=document.getElementById('m'+i+j);if(e)e.querySelector('span').textContent=D[i][j]}
-  p.innerHTML='<div><div class="t">Loop 2: the data goes from the boxes at the top to the screen</div><div class="lab">User screen</div><div class="scr" id="s3"></div><div class="note" id="n3">Each printf() reads one field of emp[i] and prints it.</div></div>';
-  var out='\n--- Employee Details ---\n',t=500;later(3,t,function(){scr('s3',out)});
-  for(var i=0;i<2;i++){(function(i){
-   later(3,t+=900,function(){out+='\nEmployee '+(i+1)+'\n';scr('s3',out)});
-   for(var j=0;j<3;j++){(function(j){var lbl=['Name: ','Salary: ','Post: '][j];
-    later(3,t+=900,function(){hl(document.getElementById('m'+i+j));out+=lbl+D[i][j]+(j==1?'.00':'')+'\n';scr('s3',out);document.getElementById('n3').textContent='printf() reads emp['+i+'].'+F[j]+' from the box at the top and prints it.'});})(j)}
-  })(i)}}
+ if(k==2||k==3){open1();
+  var L=(k==2);
+  if(!L){for(var i=0;i<2;i++)for(var j=0;j<3;j++){var e=document.getElementById('m'+i+j);if(e)e.querySelector('span').textContent=D[i][j]}}else clearMem();
+  var sid='s'+k;
+  p.innerHTML='<div><div class="t">'+(L?'Loop 1: the user types, the data goes into the table at the top':'Loop 2: the data goes from the table at the top to the screen')+'</div><div class="vars"><span class="var">n = <b id="vn'+k+'">?</b></span><span class="var">i = <b id="vi'+k+'">?</b></span><span class="cond" id="vc'+k+'"></span></div><div class="lab">User screen</div><div class="scr" id="'+sid+'"></div><div class="note" id="n'+k+'"></div></div>';
+  var out=L?'':'\n--- Employee Details ---\n',t=400,nt=function(x){document.getElementById('n'+k).innerHTML=x};
+  var V=function(id,v){var e=document.getElementById(id+k);e.textContent=v;e.parentNode.classList.remove('hl');void e.parentNode.offsetWidth;e.parentNode.classList.add('hl')};
+  var C=function(h,ok){var e=document.getElementById('vc'+k);e.innerHTML=h;e.className='cond '+(ok?'ok':'no')};
+  var at=function(d,fn){t+=d;later(k,t,fn)};
+  if(L){at(0,function(){out+='Enter number of employees: <i>2</i>\n';scr(sid,out);V('vn',2);nt('scanf() stores 2 in n.')});}
+  else{at(0,function(){scr(sid,out);V('vn',2);nt('n = 2 (from Loop 1).')});}
+  for(var i=0;i<=2;i++){(function(i){
+   at(1100,function(){V('vi',i);C('i &lt; n &nbsp;&rarr;&nbsp; '+i+' &lt; 2 &nbsp;=&nbsp; '+(i<2?'TRUE':'FALSE'),i<2);nt(i<2?('Condition is TRUE, so the loop body runs for emp['+i+'].'):'Condition is FALSE, so the loop stops.')});
+   if(i<2){
+    at(1100,function(){out+='\nEmployee '+(i+1)+'\n';scr(sid,out);nt('i = '+i+', so the loop works on emp['+i+'].')});
+    for(var j=0;j<3;j++){(function(j){
+     if(L){at(900,function(){out+=['Enter Name: ','Enter Salary: ','Enter Post: '][j]+'<i>'+D[i][j]+'</i>\n';scr(sid,out);nt('scanf() stores "'+D[i][j]+'" in emp['+i+'].'+F[j]+' (see the table at the top).')});at(700,function(){setF(i,j,D[i][j])});}
+     else{at(900,function(){hl(document.getElementById('m'+i+j));out+=['Name: ','Salary: ','Post: '][j]+D[i][j]+(j==1?'.00':'')+'\n';scr(sid,out);nt('printf() reads emp['+i+'].'+F[j]+' from the table at the top and prints it.')});}
+    })(j)}
+    at(900,function(){nt('i++ makes i = '+(i+1)+'. The condition is checked again.')});
+   } else {at(1000,function(){nt(L?'The loop is finished. Now Loop 2 can run (click its icon).':'The loop is finished. The program ends with return 0.')})}
+  })(i)}
+ }
 }
 </script></body></html>
