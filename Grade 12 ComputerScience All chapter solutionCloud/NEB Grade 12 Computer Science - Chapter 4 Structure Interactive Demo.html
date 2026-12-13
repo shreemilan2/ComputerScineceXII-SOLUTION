@@ -59,29 +59,32 @@ struct Employee {
 
 <script>
 var T={1:[],2:[],3:[]},D=[["Ram","25000","Manager"],["Sita","30000","Clerk"]],F=["name","salary","post"];
-function memBox(i,id){return '<div class="mem"><div class="h">emp['+i+']</div><div class="f" id="'+id+i+'0"><b>name</b><span></span></div><div class="f" id="'+id+i+'1"><b>salary</b><span></span></div><div class="f" id="'+id+i+'2"><b>post</b><span></span></div></div>'}
-function setF(id,v){var e=document.getElementById(id);e.querySelector('span').textContent=v;e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl')}
+function memBox(i){return '<div class="mem"><div class="h">emp['+i+']</div><div class="f" id="m'+i+'0"><b>name</b><span></span></div><div class="f" id="m'+i+'1"><b>salary</b><span></span></div><div class="f" id="m'+i+'2"><b>post</b><span></span></div></div>'}
+function hl(e){e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl')}
+function setF(i,j,v){var e=document.getElementById('m'+i+j);if(!e)return;e.querySelector('span').textContent=v;hl(e)}
+function clearMem(){for(var i=0;i<2;i++)for(var j=0;j<3;j++){var e=document.getElementById('m'+i+j);if(e)e.querySelector('span').textContent=''}}
 function scr(id,h){document.getElementById(id).innerHTML=h}
 function later(k,ms,fn){T[k].push(setTimeout(fn,ms))}
+function open1(){var b=document.getElementById('b1');if(b.className.indexOf('on')<0)run(1)}
 function run(k){var b=document.getElementById('b'+k),p=document.getElementById('p'+k);
- if(b.className.indexOf('on')>=0){T[k].forEach(clearTimeout);T[k]=[];p.innerHTML='';b.className='ic';b.innerHTML='&#9654;';return}
+ if(b.className.indexOf('on')>=0){T[k].forEach(clearTimeout);T[k]=[];p.innerHTML='';b.className='ic';b.innerHTML='&#9654;';if(k==2)clearMem();return}
  b.className='ic on';b.innerHTML='&#9208;';
- if(k==1){p.innerHTML='<div><div class="t">struct Employee (a new data type, one box)</div><div class="mem"><div class="h">struct Employee</div><div class="f"><b>char name[50]</b><span>text</span></div><div class="f"><b>float salary</b><span>number</span></div><div class="f"><b>char post[50]</b><span>text</span></div></div><div class="note">The structure is only a template. It groups name, salary and post under one name. No memory is used until a variable is declared.</div></div>'}
- if(k==2){p.innerHTML='<div><div class="t">Loop 1: user types, data goes into memory</div><div class="lab">User screen</div><div class="scr" id="s2"></div><div class="lab">Memory: emp[100] (only emp[0], emp[1] used because n = 2)</div>'+memBox(0,'m')+memBox(1,'m')+'<div class="note" id="n2">Each scanf() takes the typed value and stores it in one field of emp[i].</div></div>';
+ if(k==1){p.innerHTML='<div><div class="t">struct Employee (a new data type)</div><div class="mem"><div class="h">struct Employee</div><div class="f"><b>char name[50]</b><span>text</span></div><div class="f"><b>float salary</b><span>number</span></div><div class="f"><b>char post[50]</b><span>text</span></div></div><div class="note">The structure is only a template. It groups name, salary and post under one name.</div><div class="lab">Memory: emp[100] (only emp[0] and emp[1] are used because n = 2). Empty at first.</div>'+memBox(0)+memBox(1)+'<div class="note">Click the icon of Loop 1 to fill these boxes. Click the icon of Loop 2 to read from them.</div></div>'}
+ if(k==2){open1();clearMem();p.innerHTML='<div><div class="t">Loop 1: the user types, the data goes into the boxes at the top</div><div class="lab">User screen</div><div class="scr" id="s2"></div><div class="note" id="n2">Each scanf() takes the typed value and stores it in one field of emp[i].</div></div>';
   var out='Enter number of employees: <i>2</i>\n',t=500;later(2,t,function(){scr('s2',out)});
   for(var i=0;i<2;i++){(function(i){
    later(2,t+=900,function(){out+='\nEmployee '+(i+1)+'\n';scr('s2',out)});
    for(var j=0;j<3;j++){(function(j){var lbl=['Enter Name: ','Enter Salary: ','Enter Post: '][j];
-    later(2,t+=900,function(){out+=lbl+'<i>'+D[i][j]+'</i>\n';scr('s2',out);document.getElementById('n2').textContent='scanf() stores "'+D[i][j]+'" in emp['+i+'].'+F[j]});
-    later(2,t+=700,function(){setF('m'+i+j,D[i][j])});})(j)}
+    later(2,t+=900,function(){out+=lbl+'<i>'+D[i][j]+'</i>\n';scr('s2',out);document.getElementById('n2').textContent='scanf() stores "'+D[i][j]+'" in emp['+i+'].'+F[j]+' (see the box at the top)'});
+    later(2,t+=700,function(){setF(i,j,D[i][j])});})(j)}
   })(i)}}
- if(k==3){p.innerHTML='<div><div class="t">Loop 2: data goes from memory to the screen</div>'+memBox(0,'q')+memBox(1,'q')+'<div class="lab">User screen</div><div class="scr" id="s3"></div><div class="note" id="n3">Each printf() reads one field of emp[i] and prints it.</div></div>';
-  for(var i=0;i<2;i++)for(var j=0;j<3;j++){document.getElementById('q'+i+j).querySelector('span').textContent=D[i][j]}
+ if(k==3){open1();for(var i=0;i<2;i++)for(var j=0;j<3;j++){var e=document.getElementById('m'+i+j);if(e)e.querySelector('span').textContent=D[i][j]}
+  p.innerHTML='<div><div class="t">Loop 2: the data goes from the boxes at the top to the screen</div><div class="lab">User screen</div><div class="scr" id="s3"></div><div class="note" id="n3">Each printf() reads one field of emp[i] and prints it.</div></div>';
   var out='\n--- Employee Details ---\n',t=500;later(3,t,function(){scr('s3',out)});
   for(var i=0;i<2;i++){(function(i){
    later(3,t+=900,function(){out+='\nEmployee '+(i+1)+'\n';scr('s3',out)});
    for(var j=0;j<3;j++){(function(j){var lbl=['Name: ','Salary: ','Post: '][j];
-    later(3,t+=900,function(){var e=document.getElementById('q'+i+j);e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl');out+=lbl+D[i][j]+(j==1?'.00':'')+'\n';scr('s3',out);document.getElementById('n3').textContent='printf() reads emp['+i+'].'+F[j]+' from memory and prints it.'});})(j)}
+    later(3,t+=900,function(){hl(document.getElementById('m'+i+j));out+=lbl+D[i][j]+(j==1?'.00':'')+'\n';scr('s3',out);document.getElementById('n3').textContent='printf() reads emp['+i+'].'+F[j]+' from the box at the top and prints it.'});})(j)}
   })(i)}}
 }
 </script></body></html>
