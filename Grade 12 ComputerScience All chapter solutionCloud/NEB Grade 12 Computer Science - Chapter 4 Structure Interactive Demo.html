@@ -66,7 +66,7 @@ var G={1:0,2:0,3:0};
 function fly(k,from,to,txt,land){var a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),c=document.createElement('div');c.className='chip';c.textContent=txt;c.style.left=(a.left+10)+'px';c.style.top=(a.top+a.height/2-14)+'px';document.body.appendChild(c);var g=G[k];void c.offsetWidth;c.style.left=(b.left+b.width/2-20)+'px';c.style.top=(b.top+b.height/2-14)+'px';setTimeout(function(){c.remove();if(g==G[k])land()},780)}
 function popCell(i,j,big){var e=document.getElementById('m'+i+j);if(!e)return;var sp=e.querySelector('span');sp.className='';void sp.offsetWidth;sp.className=big?'big':'pop'}
 function setV(id,v){var e=document.getElementById(id);if(!e)return;e.textContent=v;e.className='';void e.offsetWidth;e.className='pop'}
-function tbl(){var h='<div class="t">Memory</div><div class="vars hid" id="vars"><span class="vb hid" id="vbi">int i = <b id="vi">?</b></span><span class="vb hid" id="vbn">int n = <b id="vn">?</b></span><span class="stp hid" id="vstop">FALSE &rarr; Loop STOP</span></div><table class="st"><tr><th id="th0" class="hid">struct Employee</th>';
+function tbl(){var h='<div class="t">Memory (RAM / Primary Memory)</div><div class="vars hid" id="vars"><span class="vb hid" id="vbi">int i = <b id="vi">?</b></span><span class="vb hid" id="vbn">int n = <b id="vn">?</b></span><span class="stp hid" id="vstop">FALSE &rarr; Loop STOP</span></div><table class="st"><tr><th id="th0" class="hid">struct Employee</th>';
  var hd=['emp[0]','emp[1]','emp[2]','...','emp[99]'];
  for(var c=0;c<5;c++)h+='<th class="cc hid'+(c>1?' u':'')+'" data-c="'+c+'">'+hd[c]+'</th>';
  h+='</tr>';var rl=['char name[50]','float salary','char post[50]'];
@@ -112,7 +112,7 @@ function setup(k){var p=document.getElementById('p'+k);if(k>1){Q[k]=[];resetCode
   var L=(k==2);
   if(!L){for(var i=0;i<2;i++)for(var j=0;j<3;j++){var e=document.getElementById('m'+i+j);if(e)e.querySelector('span').textContent=D[i][j]}showAll();unbad();document.getElementById('vn').textContent='2';document.getElementById('vi').textContent='?'}else resetMem();
   var sid='s'+k;
-  p.innerHTML='<div><div class="t">'+(L?'Loop 1: the user types, the data goes into the table at the top':'Loop 2: the data goes from the table at the top to the screen')+'</div><div class="lab">User screen <span class="fnb" id="fn'+k+'"></span></div><div class="scr" id="'+sid+'"></div><div class="note" id="n'+k+'"></div></div>';
+  p.innerHTML='<div><div class="t">'+(L?'Loop 1: the user types, the data goes into the table at the top':'Loop 2: the data goes from the table at the top to the screen')+'</div><div class="lab">User screen ('+(L?'Input':'Output')+') <span class="fnb" id="fn'+k+'"></span></div><div class="scr" id="'+sid+'"></div><div class="note" id="n'+k+'"></div></div>';
   var out=L?'':'\n--- Employee Details ---\n',t=400,nt=function(x){document.getElementById('n'+k).innerHTML=x};
   var V=function(id,v){var e=document.getElementById(id+k);e.textContent=v;e.parentNode.classList.remove('hl');void e.parentNode.offsetWidth;e.parentNode.classList.add('hl')};
   var sub=function(q,iv,nv){var e=document.getElementById('c'+k+'_'+q).querySelector('.tx');if(!e.dataset.o)e.dataset.o=e.innerHTML;var h=e.dataset.o,B=function(x){return '<b class="val">'+x+'</b>'};h=h.replace('emp[i]','emp['+B(iv)+']').replace('i &lt; n',B(iv)+' &lt; '+(nv==null?'n':B(nv))).replace('i + 1',B(iv)+' + 1');e.innerHTML=h};
