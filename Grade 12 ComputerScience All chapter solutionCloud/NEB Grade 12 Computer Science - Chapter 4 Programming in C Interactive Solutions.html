@@ -66,6 +66,12 @@ details.dg{margin:8px 0}details.dg summary{cursor:pointer;color:#1F3A8A;font-wei
 .np .nd.npop{animation:npop .9s}@keyframes npop{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
 .np .spop{background:#ffe066;color:#000;animation:sp 1.2s}
 .np table.tpl{margin:3px 0 6px}.np tr.newrow td{animation:popin .6s;background:#FFF1C2}
+.np .scr{white-space:normal;padding:8px 8px}.np .sl{display:flex;align-items:baseline;min-height:20px}
+.np .bt{flex:1;white-space:pre-wrap;word-break:break-word}.np .bl{flex:none;width:92px}.np .br{flex:none;width:92px;text-align:right}
+.np .bdg{display:inline-block;font:bold 12px Menlo,Consolas,monospace;padding:0 7px;border-radius:5px;animation:bdg 2.2s forwards}
+.np .bdg.p{background:#DCE8FF;color:#1F3A8A;border:2px solid #4F8CFF;box-shadow:0 0 8px 2px #4F8CFF}
+.np .bdg.s{background:#FFE9C7;color:#8A4B00;border:2px solid #F5A623;box-shadow:0 0 8px 2px #F5A623}
+@keyframes bdg{0%{transform:scale(.2);opacity:0}15%{transform:scale(1.35);opacity:1}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 </style></head><body><script>(function(){
 var UID=0;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -180,7 +186,7 @@ window.NEB=function(root,D){
  addPre(D);
  var u=++UID,N=D.steps.length,src=D.src.slice(),sp=1,i=0,ph=0,playing=false,tm=null,flying=[],gen=0;
  while(src.length&&src[src.length-1].trim()==='')src.pop();var usesFile=/fopen|remove\(|rename\(/.test(src.join('\n'));
- var nodes=NODES.filter(function(n){return hasFn(src.join('\n'),n[0])});
+ var nodes=NODES.filter(function(n){return n[0]!='scanf'&&n[0]!='printf'&&hasFn(src.join('\n'),n[0])});
  var h='<div class="np"><div class="tb"><button class="b1" title="Previous step">\u23EE</button><button class="b2" title="Play / pause">\u25B6</button><button class="b3" title="Stop and reset">\u23F9</button><button class="b4" title="Next step">\u23ED</button><select class="sel" title="Speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select><span class="cnt"></span><button class="b5" title="Close the program">\u2715 Close</button><button class="b6" title="Open the program again" style="display:none">\uD83D\uDCC2 Open program</button></div><div class="closed" style="display:none">Program closed &mdash; the program window is hidden and RAM is empty. Press <b>Open program</b> to run it again.</div><div class="grid"><div class="code">';
  src.forEach(function(t,k){h+='<div class="ln" id="l'+u+'_'+(k+1)+'"><span class="no">'+(k+1)+'</span><span class="ck"></span><span class="tx">'+(t.trim()===''?' ':esc(t))+'</span><span class="tg"></span></div>'});
  h+='</div><div class="rt"><div class="mp"><div class="ph">Memory <span class="sm">(RAM / Primary Memory)</span></div><div class="mem"></div></div>';
@@ -212,8 +218,14 @@ window.NEB=function(root,D){
   return res+esc(o.slice(pos))}
  var pieces=[];
  function piece(k){if(pieces[k]===undefined){var s=D.steps[k];pieces[k]=outColor(k)+(s.i?'<i>'+esc(s.i.replace(/\n$/,''))+'</i>\n':'')}return pieces[k]}
- function screenTo(k,lastPop,cursor){var h='';for(var j=0;j<k;j++)h+=piece(j);if(lastPop&&k<N){var s=D.steps[k];h+=(s.o?'<span class="spop">'+outColor(k)+'</span>':'')+(s.i?'<span class="spop"><i>'+esc(s.i.replace(/\n$/,''))+'</i></span>\n':'')}
-  if(cursor)h+='<span class="blink">_</span>';scr.innerHTML=h;scr.scrollTop=scr.scrollHeight}
+ function screenTo(k,lastPop,cursor){
+  var lines=[{h:'',o:0,i:0}];
+  function seg(h,kind,pop){var parts=h.split('\n');parts.forEach(function(p,ix){if(ix>0)lines.push({h:'',o:0,i:0});var L=lines[lines.length-1];if(p!==''){L.h+=pop?'<span class="spop">'+p+'</span>':p;if(pop)L[kind]=1}})}
+  for(var j=0;j<k&&j<N;j++){var sj=D.steps[j];if(sj.o)seg(outColor(j),'o',false);if(sj.i)seg('<i>'+esc(sj.i.replace(/\n$/,''))+'</i>\n','i',false)}
+  if(lastPop&&k<N){var s=D.steps[k];if(s.o)seg(outColor(k),'o',true);if(s.i)seg('<i>'+esc(s.i.replace(/\n$/,''))+'</i>\n','i',true)}
+  if(!cursor&&lines.length>1&&lines[lines.length-1].h==='')lines.pop();
+  var h=lines.map(function(L,ix){var last=ix==lines.length-1;return '<div class="sl"><span class="bl">'+(L.o?'<span class="bdg p">printf()</span>':'')+'</span><span class="bt">'+(L.h+(cursor&&last?'<span class="blink">_</span>':'')||' ')+'</span><span class="br">'+(L.i?'<span class="bdg s">scanf()</span>':'')+'</span></div>'}).join('');
+  scr.innerHTML=h;scr.scrollTop=scr.scrollHeight}
  function glow(k,doIt){root.querySelectorAll('.nd').forEach(function(n){n.classList.remove('glow')});if(!doIt)return;var s=D.steps[k],t=src[s.l-1];
   root.querySelectorAll('.nd').forEach(function(n){var f=n.dataset.f;if(hasFn(t,f)){if(f=='printf'&&s.o==='')return;n.classList.add('glow')}})}
  function setCnt(){cnt.textContent='Step '+Math.min(i+(ph>0?1:0),N)+' / '+N}
