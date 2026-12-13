@@ -73,6 +73,7 @@ function hideCols(){document.querySelectorAll('#p1 .cc').forEach(function(e){e.c
 function showAll(){document.querySelectorAll('#p1 .hid').forEach(function(e){e.classList.remove('hid')})}
 function ensure1(){var p=document.getElementById('p1');if(p.innerHTML==''){p.innerHTML='<div>'+tbl()+'</div>';showTh();for(var r=0;r<3;r++)showRow(r)}}
 function resetMem(){clearMem();hideCols()}
+function flyI(k,f,v){var el=document.getElementById('c'+k+'_'+f);if(!el)return;var src=el.querySelector('.val')||el;fly(k,src,document.getElementById('vi'),String(v),function(){setV('vi',v)})}
 function clearMem(){var a=document.getElementById('vi'),c=document.getElementById('vn');if(a)a.textContent='?';if(c)c.textContent='?';for(var i=0;i<2;i++)for(var j=0;j<3;j++){var e=document.getElementById('m'+i+j);if(e)e.querySelector('span').textContent=''}}
 function scr(id,h){document.getElementById(id).innerHTML=h}
 function later(k,ms,fn){T[k].push(setTimeout(fn,ms))}
@@ -118,7 +119,7 @@ function setup(k){var p=document.getElementById('p'+k);if(k>1){Q[k]=[];resetCode
         at(900,function(){fly(k,document.getElementById(sid),document.getElementById('vn'),'2',function(){setV('vn',2)})});at(1400,function(){})}
   else{at(0,function(){mark(0);scr(sid,out);nt('n = 2 (from Loop 1). The table at the top already has the data.')});}
   for(var i=0;i<=2;i++){(function(i){
-   at(1600,function(){mark(F0);setV('vi',i);if(L)an(2,'i = '+i+', n = 2');an(F0,'i = '+i+':  '+i+' < 2  is  '+(i<2?'TRUE':'FALSE'));sub(F0,i,2);nt(i<2?('Condition is TRUE, so the loop body runs for emp['+i+'].'):'Condition is FALSE, so the loop stops.')});
+   at(1600,function(){mark(F0);if(L)an(2,'i = '+i+', n = 2');an(F0,'i = '+i+':  '+i+' < 2  is  '+(i<2?'TRUE':'FALSE'));sub(F0,i,2);if(i==0)flyI(k,F0,0);nt(i<2?('Condition is TRUE, so the loop body runs for emp['+i+'].'):'Condition is FALSE, so the loop stops.')});
    if(i<2){
     at(1500,function(){mark(B0);clr(B0,N-1);raw(B0,N-1);sub(B0,i,2);if(L)an(1,'');an(F0,'i = '+i+':  '+i+' < 2  is  TRUE');out+='\nEmployee '+(i+1)+'\n';scr(sid,out);an(B0,'prints Employee '+(i+1)+' (i + 1)');nt('i = '+i+', so the loop works on emp['+i+'].')});
     for(var j=0;j<3;j++){(function(j){var row=[NAME,SAL,POST][j];
@@ -132,7 +133,7 @@ function setup(k){var p=document.getElementById('p'+k);if(k>1){Q[k]=[];resetCode
       at(900,function(){fly(k,document.getElementById('m'+i+j),document.getElementById(sid),vv,function(){scr(sid,out+pf+'<span class="pop">'+vv+'</span>\n');out+=pf+vv+'\n'})});
       at(1200,function(){})}
     })(j)}
-    at(1600,function(){mark(F0);clr(B0,N-1);raw(B0,N-1);an(F0,'i++  ->  i = '+(i+1));nt('i++ makes i = '+(i+1)+'. The condition is checked again.')});
+    at(1600,function(){mark(F0);clr(B0,N-1);raw(B0,N-1);an(F0,'i++  ->  i = '+(i+1));flyI(k,F0,i+1);nt('i++ makes i = '+(i+1)+'. The condition is checked again.')});
    } else {at(1600,function(){mark(F0);clr(B0,N-1);an(F0,'i = 2, n = 2: loop stops');nt(L?'The loop is finished. Now Loop 2 can run (click its icon).':'The loop is finished. The program ends with return 0.')});
            if(!L)at(900,function(){mark(7);an(7,'program ends')})}
   })(i)}
