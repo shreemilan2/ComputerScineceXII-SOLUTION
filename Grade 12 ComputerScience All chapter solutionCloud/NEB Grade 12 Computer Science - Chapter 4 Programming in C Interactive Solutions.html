@@ -52,6 +52,10 @@ details.dg{margin:8px 0}details.dg summary{cursor:pointer;color:#1F3A8A;font-wei
 @keyframes slidein{0%{transform:translateY(-12px);opacity:0}100%{transform:translateY(0);opacity:1}}
 @keyframes fp{0%{background:#ffe066}100%{background:transparent}}@keyframes sp{0%{background:#ffe066;color:#000}100%{background:transparent}}
 @keyframes gl{from{transform:scale(1)}to{transform:scale(1.06)}}@keyframes bl{50%{opacity:0}}
+.np .tb .b5{width:auto;padding:0 12px;background:#B91C1C;font-size:14px}.np .tb .b6{width:auto;padding:0 12px;background:#15803D;font-size:14px}.np .tb button:disabled{opacity:.4;cursor:default}
+.np .closed{background:#FFF7E0;border:2px dashed #C27A00;border-radius:8px;padding:8px 12px;margin-bottom:8px;color:#8A4B00;font-size:16px}
+.np .emptyram{border:2px dashed #999;border-radius:8px;padding:18px;text-align:center;color:#777;font-size:16px;animation:slidein .6s}
+.np .gone{animation:gone .7s forwards}@keyframes gone{to{opacity:0;transform:scale(.6)}}
 </style></head><body><script>(function(){
 var UID=0;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -147,7 +151,7 @@ window.NEB=function(root,D){
  var u=++UID,N=D.steps.length,src=D.src,sp=1,i=0,ph=0,playing=false,tm=null,flying=[],gen=0;
  var usesFile=/fopen|remove\(|rename\(/.test(src.join('\n'));
  var nodes=NODES.filter(function(n){return hasFn(src.join('\n'),n[0])});
- var h='<div class="np"><div class="tb"><button class="b1" title="Previous step">\u23EE</button><button class="b2" title="Play / pause">\u25B6</button><button class="b3" title="Stop and reset">\u23F9</button><button class="b4" title="Next step">\u23ED</button><select class="sel" title="Speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select><span class="cnt"></span></div><div class="grid"><div class="code">';
+ var h='<div class="np"><div class="tb"><button class="b1" title="Previous step">\u23EE</button><button class="b2" title="Play / pause">\u25B6</button><button class="b3" title="Stop and reset">\u23F9</button><button class="b4" title="Next step">\u23ED</button><select class="sel" title="Speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select><span class="cnt"></span><button class="b5" title="Close the program">\u2715 Close</button><button class="b6" title="Open the program again" style="display:none">\uD83D\uDCC2 Open program</button></div><div class="closed" style="display:none">Program closed &mdash; the program window is hidden and RAM is empty. Press <b>Open program</b> to run it again.</div><div class="grid"><div class="code">';
  src.forEach(function(t,k){h+='<div class="ln" id="l'+u+'_'+(k+1)+'"><span class="tx">'+(t.trim()===''?' ':esc(t))+'</span><span class="tg"></span></div>'});
  h+='</div><div class="rt"><div class="mp"><div class="ph">Memory <span class="sm">(RAM / Primary Memory)</span></div><div class="mem"></div></div>';
  if(nodes.length){h+='<nav class="flow">';nodes.forEach(function(n){h+='<span class="nd '+n[3]+'" data-f="'+n[0]+'"><span class="nm">'+n[1]+'</span> <small>'+n[2]+'</small></span>'});h+='</nav>'}
@@ -249,6 +253,16 @@ window.NEB=function(root,D){
  function reset(){playing=false;clearTimeout(tm);gen++;i=0;ph=0;btnPlay.innerHTML='\u25B6';clearLines();renderMem(D.init);scr.innerHTML='';if(filesEl)renderFiles(D.files0||{},false);glow(0,false);cnt.textContent='Step 0 / '+N;document.querySelectorAll('.nchip').forEach(function(c){c.remove()})}
  $('.b2').onclick=function(){if(playing){playing=false;clearTimeout(tm);btnPlay.innerHTML='\u25B6'}else{if(i>=N)reset();playing=true;btnPlay.innerHTML='\u23F8';tick()}};
  $('.b3').onclick=reset;
+ var codeEl=$('.code'),closedEl=$('.closed'),b5=$('.b5'),b6=$('.b6'),isClosed=false;
+ b5.onclick=function(){if(isClosed)return;playing=false;clearTimeout(tm);gen++;document.querySelectorAll('.nchip').forEach(function(c){c.remove()});btnPlay.innerHTML='\u25B6';
+  mem.querySelectorAll('.cell,.vb,.fr').forEach(function(e){e.classList.add('gone')});
+  codeEl.classList.add('gone');
+  setTimeout(function(){isClosed=true;codeEl.style.visibility='hidden';codeEl.classList.remove('gone');clearLines();
+   mem.innerHTML='<div class="emptyram">RAM is EMPTY &mdash; all data is lost (RAM is temporary / volatile memory)</div>';
+   scr.innerHTML='';closedEl.style.display='block';glow(0,false);
+   ['b1','b2','b3','b4','b5','sel'].forEach(function(c){$('.'+c).disabled=true});b6.style.display='';cnt.textContent='Program closed'},700)};
+ b6.onclick=function(){isClosed=false;codeEl.style.visibility='';closedEl.style.display='none';
+  ['b1','b2','b3','b4','b5','sel'].forEach(function(c){$('.'+c).disabled=false});b6.style.display='none';reset();pop(codeEl,'slide')};
  $('.b4').onclick=function(){playing=false;clearTimeout(tm);btnPlay.innerHTML='\u25B6';if(i>=N)return;
   if(ph==0){phaseA(i);ph=1}else if(ph==1){phaseB(i,true);ph=2}else{i++;if(i>=N){state(N,0);return}phaseA(i);ph=1;var kk=i;tm=setTimeout(function(){if(ph==1&&i==kk){phaseB(i,true);ph=2}},450/sp)}};
  $('.b1').onclick=function(){playing=false;clearTimeout(tm);btnPlay.innerHTML='\u25B6';if(ph==2||ph==1){if(i>0){i--;ph=2;state(i,2)}else{reset()}}else if(i>0){i--;ph=2;state(i,2)}};
