@@ -18,6 +18,7 @@ h1{font-size:28px;margin:4px 0}.q{color:#1F3A8A;font-size:21px;font-weight:bold;
 .scr{background:#1B1B1B;color:#fff;font-family:Menlo,Consolas,monospace;font-size:15px;padding:8px 12px;min-height:60px;margin-top:6px;white-space:pre}
 .scr i{color:#7CFC9A;font-style:normal}
 .lab{font-size:14px;color:#A11D1D;font-weight:bold;margin-top:6px}
+.st{border-collapse:collapse;min-width:420px}.st th{background:#1F3A8A;color:#fff;padding:4px 12px;text-align:left}.st td{border:1px solid #1F3A8A;padding:5px 12px;font-family:Menlo,Consolas,monospace;font-size:15px;background:#DCE8FF;min-width:90px;height:22px}.st td:first-child{background:#EEF2FB;color:#333}.st td.v span{color:#14532D;font-weight:bold}.st td.hl{background:#FFF1C2;animation:pop .6s}
 .note{font-size:15px;color:#333;margin-top:6px}
 </style></head><body>
 <h1>Chapter 4: Programming in C</h1>
@@ -69,7 +70,7 @@ function open1(){var b=document.getElementById('b1');if(b.className.indexOf('on'
 function run(k){var b=document.getElementById('b'+k),p=document.getElementById('p'+k);
  if(b.className.indexOf('on')>=0){T[k].forEach(clearTimeout);T[k]=[];p.innerHTML='';b.className='ic';b.innerHTML='&#9654;';if(k==2)clearMem();return}
  b.className='ic on';b.innerHTML='&#9208;';
- if(k==1){p.innerHTML='<div><div class="t">struct Employee (a new data type)</div><div class="mem"><div class="h">struct Employee</div><div class="f"><b>char name[50]</b><span>text</span></div><div class="f"><b>float salary</b><span>number</span></div><div class="f"><b>char post[50]</b><span>text</span></div></div><div class="note">The structure is only a template. It groups name, salary and post under one name.</div><div class="lab">Memory: emp[100] (only emp[0] and emp[1] are used because n = 2). Empty at first.</div>'+memBox(0)+memBox(1)+'<div class="note">Click the icon of Loop 1 to fill these boxes. Click the icon of Loop 2 to read from them.</div></div>'}
+ if(k==1){p.innerHTML='<div><div class="t">struct Employee (one box: the template and the memory emp[0], emp[1])</div><table class="st"><tr><th>struct Employee</th><th>emp[0]</th><th>emp[1]</th></tr><tr><td>char name[50]</td><td class="v" id="m00"><span></span></td><td class="v" id="m10"><span></span></td></tr><tr><td>float salary</td><td class="v" id="m01"><span></span></td><td class="v" id="m11"><span></span></td></tr><tr><td>char post[50]</td><td class="v" id="m02"><span></span></td><td class="v" id="m12"><span></span></td></tr></table><div class="note">The structure groups name, salary and post under one name. emp[100] is an array of this structure; only emp[0] and emp[1] are used because n = 2. The columns are empty at first. Click the icon of Loop 1 to fill them. Click the icon of Loop 2 to read from them.</div></div>'}
  if(k==2){open1();clearMem();p.innerHTML='<div><div class="t">Loop 1: the user types, the data goes into the boxes at the top</div><div class="lab">User screen</div><div class="scr" id="s2"></div><div class="note" id="n2">Each scanf() takes the typed value and stores it in one field of emp[i].</div></div>';
   var out='Enter number of employees: <i>2</i>\n',t=500;later(2,t,function(){scr('s2',out)});
   for(var i=0;i<2;i++){(function(i){
