@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 4 - Structure Program (Interactive)</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;max-width:1250px;margin:0 auto;padding:20px;color:#111;font-size:18px}
+h1{font-size:28px;margin:4px 0}.q{color:#1F3A8A;font-size:21px;font-weight:bold;border-left:6px solid #A11D1D;padding-left:10px;margin:6px 0 14px}
+.hint{color:#555;font-size:15px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;align-items:start;margin:0}
+.code{position:relative;background:#F4F6FA;border:1px solid #999;padding:8px 14px 8px 46px;font-family:Menlo,Consolas,monospace;font-size:16px;line-height:1.5;white-space:pre;overflow:auto}
+.code.mid{border-top:0}
+.ic{position:absolute;left:8px;top:8px;width:28px;height:28px;border:0;border-radius:4px;background:#A11D1D;color:#fff;font-size:13px;cursor:pointer;line-height:1;padding:0}
+.ic.on{background:#1F3A8A}
+.panel{min-height:10px}.panel>div{border:2px solid #1F3A8A;border-radius:8px;padding:10px 14px;background:#fff}
+.t{font-weight:bold;color:#1F3A8A;font-size:16px;margin-bottom:6px}
+.mem{display:inline-block;vertical-align:top;border:2px solid #1F3A8A;border-radius:6px;margin:4px 8px 4px 0;min-width:170px;background:#DCE8FF}
+.mem .h{background:#1F3A8A;color:#fff;padding:3px 8px;font-size:15px;font-weight:bold}
+.f{display:flex;justify-content:space-between;gap:10px;padding:3px 8px;border-top:1px solid #9bb;font-family:Menlo,Consolas,monospace;font-size:15px;min-height:22px}
+.f b{color:#555;font-weight:normal}.f span{color:#14532D;font-weight:bold}.f.hl{background:#FFF1C2;animation:pop .6s}
+@keyframes pop{0%{transform:scale(1.08)}100%{transform:scale(1)}}
+.scr{background:#1B1B1B;color:#fff;font-family:Menlo,Consolas,monospace;font-size:15px;padding:8px 12px;min-height:60px;margin-top:6px;white-space:pre}
+.scr i{color:#7CFC9A;font-style:normal}
+.lab{font-size:14px;color:#A11D1D;font-weight:bold;margin-top:6px}
+.note{font-size:15px;color:#333;margin-top:6px}
+</style></head><body>
+<h1>Chapter 4: Programming in C</h1>
+<div class="q">1. Write a C program using structure to store and display the records of employees (name, salary, post).</div>
+<div class="hint">Click the small &#9654; icon beside any part of the code. The box on the right shows what that part does. Click &#9208; to hide it. Each icon works on its own.</div>
+
+<div class="row"><div class="code"><button class="ic" id="b1" onclick="run(1)">&#9654;</button>#include &lt;stdio.h&gt;
+
+struct Employee {
+  char name[50];
+  float salary;
+  char post[50];
+};</div><div class="panel" id="p1"></div></div>
+
+<div class="row"><div class="code mid"><button class="ic" id="b2" onclick="run(2)">&#9654;</button>int main() {
+  struct Employee emp[100];
+  int i, n;
+  printf("Enter number of employees: ");
+  scanf("%d", &amp;n);
+  for (i = 0; i &lt; n; i++) {
+    printf("\nEmployee %d\n", i + 1);
+    printf("Enter Name: ");
+    scanf("%s", emp[i].name);
+    printf("Enter Salary: ");
+    scanf("%f", &amp;emp[i].salary);
+    printf("Enter Post: ");
+    scanf("%s", emp[i].post);
+  }</div><div class="panel" id="p2"></div></div>
+
+<div class="row"><div class="code mid"><button class="ic" id="b3" onclick="run(3)">&#9654;</button>  printf("\n--- Employee Details ---\n");
+  for (i = 0; i &lt; n; i++) {
+    printf("\nEmployee %d\n", i + 1);
+    printf("Name: %s\n", emp[i].name);
+    printf("Salary: %.2f\n", emp[i].salary);
+    printf("Post: %s\n", emp[i].post);
+  }
+  return 0;
+}</div><div class="panel" id="p3"></div></div>
+
+<script>
+var T={1:[],2:[],3:[]},D=[["Ram","25000","Manager"],["Sita","30000","Clerk"]],F=["name","salary","post"];
+function memBox(i,id){return '<div class="mem"><div class="h">emp['+i+']</div><div class="f" id="'+id+i+'0"><b>name</b><span></span></div><div class="f" id="'+id+i+'1"><b>salary</b><span></span></div><div class="f" id="'+id+i+'2"><b>post</b><span></span></div></div>'}
+function setF(id,v){var e=document.getElementById(id);e.querySelector('span').textContent=v;e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl')}
+function scr(id,h){document.getElementById(id).innerHTML=h}
+function later(k,ms,fn){T[k].push(setTimeout(fn,ms))}
+function run(k){var b=document.getElementById('b'+k),p=document.getElementById('p'+k);
+ if(b.className.indexOf('on')>=0){T[k].forEach(clearTimeout);T[k]=[];p.innerHTML='';b.className='ic';b.innerHTML='&#9654;';return}
+ b.className='ic on';b.innerHTML='&#9208;';
+ if(k==1){p.innerHTML='<div><div class="t">struct Employee (a new data type, one box)</div><div class="mem"><div class="h">struct Employee</div><div class="f"><b>char name[50]</b><span>text</span></div><div class="f"><b>float salary</b><span>number</span></div><div class="f"><b>char post[50]</b><span>text</span></div></div><div class="note">The structure is only a template. It groups name, salary and post under one name. No memory is used until a variable is declared.</div></div>'}
+ if(k==2){p.innerHTML='<div><div class="t">Loop 1: user types, data goes into memory</div><div class="lab">User screen</div><div class="scr" id="s2"></div><div class="lab">Memory: emp[100] (only emp[0], emp[1] used because n = 2)</div>'+memBox(0,'m')+memBox(1,'m')+'<div class="note" id="n2">Each scanf() takes the typed value and stores it in one field of emp[i].</div></div>';
+  var out='Enter number of employees: <i>2</i>\n',t=500;later(2,t,function(){scr('s2',out)});
+  for(var i=0;i<2;i++){(function(i){
+   later(2,t+=900,function(){out+='\nEmployee '+(i+1)+'\n';scr('s2',out)});
+   for(var j=0;j<3;j++){(function(j){var lbl=['Enter Name: ','Enter Salary: ','Enter Post: '][j];
+    later(2,t+=900,function(){out+=lbl+'<i>'+D[i][j]+'</i>\n';scr('s2',out);document.getElementById('n2').textContent='scanf() stores "'+D[i][j]+'" in emp['+i+'].'+F[j]});
+    later(2,t+=700,function(){setF('m'+i+j,D[i][j])});})(j)}
+  })(i)}}
+ if(k==3){p.innerHTML='<div><div class="t">Loop 2: data goes from memory to the screen</div>'+memBox(0,'q')+memBox(1,'q')+'<div class="lab">User screen</div><div class="scr" id="s3"></div><div class="note" id="n3">Each printf() reads one field of emp[i] and prints it.</div></div>';
+  for(var i=0;i<2;i++)for(var j=0;j<3;j++){document.getElementById('q'+i+j).querySelector('span').textContent=D[i][j]}
+  var out='\n--- Employee Details ---\n',t=500;later(3,t,function(){scr('s3',out)});
+  for(var i=0;i<2;i++){(function(i){
+   later(3,t+=900,function(){out+='\nEmployee '+(i+1)+'\n';scr('s3',out)});
+   for(var j=0;j<3;j++){(function(j){var lbl=['Name: ','Salary: ','Post: '][j];
+    later(3,t+=900,function(){var e=document.getElementById('q'+i+j);e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl');out+=lbl+D[i][j]+(j==1?'.00':'')+'\n';scr('s3',out);document.getElementById('n3').textContent='printf() reads emp['+i+'].'+F[j]+' from memory and prints it.'});})(j)}
+  })(i)}}
+}
+</script></body></html>
