@@ -1,5 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 4 - Structure Program (Interactive)</title>
 <style>
+.pop{display:inline-block;animation:popin .7s ease-out}
+@keyframes popin{0%{transform:scale(0.2);opacity:0}55%{transform:scale(1.7);opacity:1;background:#ffe066}100%{transform:scale(1)}}
+.big{display:inline-block;animation:bigz .8s ease-in-out}
+@keyframes bigz{0%{transform:scale(1)}40%{transform:scale(1.9);background:#ffe066}100%{transform:scale(1)}}
+.chip{position:fixed;z-index:99;background:#ffe066;border:2px solid #b8860b;border-radius:6px;padding:2px 8px;font:bold 15px monospace;color:#222;pointer-events:none;transition:left .75s ease-in-out,top .75s ease-in-out;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+b.val{display:inline-block;animation:popin .6s ease-out}
+
 body{font-family:Arial,Helvetica,sans-serif;max-width:1250px;margin:0 auto;padding:20px;color:#111;font-size:18px}
 h1{font-size:28px;margin:4px 0}.q{color:#1F3A8A;font-size:21px;font-weight:bold;border-left:6px solid #A11D1D;padding-left:10px;margin:6px 0 14px}
 .hint{color:#555;font-size:15px;margin-bottom:12px}
@@ -46,7 +53,10 @@ struct Employee {
 var T={1:[],2:[],3:[]},D=[["Ram","25000","Manager"],["Sita","30000","Clerk"]],F=["name","salary","post"];
 function memBox(i){return '<div class="mem"><div class="h">emp['+i+']</div><div class="f" id="m'+i+'0"><b>name</b><span></span></div><div class="f" id="m'+i+'1"><b>salary</b><span></span></div><div class="f" id="m'+i+'2"><b>post</b><span></span></div></div>'}
 function hl(e){e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl')}
-function setF(i,j,v){var e=document.getElementById('m'+i+j);if(!e)return;e.querySelector('span').textContent=v;hl(e)}
+function setF(i,j,v){var e=document.getElementById('m'+i+j);if(!e)return;e.querySelector('span').textContent=v;popCell(i,j,false)}
+var G={1:0,2:0,3:0};
+function fly(k,from,to,txt,land){var a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),c=document.createElement('div');c.className='chip';c.textContent=txt;c.style.left=(a.left+10)+'px';c.style.top=(a.top+a.height/2-14)+'px';document.body.appendChild(c);var g=G[k];void c.offsetWidth;c.style.left=(b.left+b.width/2-20)+'px';c.style.top=(b.top+b.height/2-14)+'px';setTimeout(function(){c.remove();if(g==G[k])land()},780)}
+function popCell(i,j,big){var e=document.getElementById('m'+i+j);if(!e)return;var sp=e.querySelector('span');sp.className='';void sp.offsetWidth;sp.className=big?'big':'pop'}
 function clearMem(){for(var i=0;i<2;i++)for(var j=0;j<3;j++){var e=document.getElementById('m'+i+j);if(e)e.querySelector('span').textContent=''}}
 function scr(id,h){document.getElementById(id).innerHTML=h}
 function later(k,ms,fn){T[k].push(setTimeout(fn,ms))}
@@ -57,7 +67,7 @@ function resetCode(k){for(var q=0;q<14;q++){var e=document.getElementById('c'+k+
 function next(k){if(S[k]!='play')return;if(P[k]>=Q[k].length){S[k]='idle';ui(k);return}var st=Q[k][P[k]];TM[k]=setTimeout(function(){if(S[k]!='play')return;st[1]();P[k]++;next(k)},st[0])}
 function play(k){if(S[k]=='play')return;if(S[k]=='idle'){setup(k);P[k]=0}S[k]='play';ui(k);if(k>1)next(k)}
 function pause(k){if(S[k]!='play')return;clearTimeout(TM[k]);S[k]='pause';ui(k)}
-function stop(k){clearTimeout(TM[k]);S[k]='idle';P[k]=0;document.getElementById('p'+k).innerHTML='';if(k>1)resetCode(k);if(k==2)clearMem();ui(k)}
+function stop(k){G[k]++;document.querySelectorAll('.chip').forEach(function(c){c.remove()});clearTimeout(TM[k]);S[k]='idle';P[k]=0;document.getElementById('p'+k).innerHTML='';if(k>1)resetCode(k);if(k==2)clearMem();ui(k)}
 function open1(){if(S[1]=='idle')play(1)}
 function setup(k){var p=document.getElementById('p'+k);if(k>1){Q[k]=[];resetCode(k)}
  if(k==1){p.innerHTML='<div><div class="t">struct Employee (one box: the template and the memory emp[0], emp[1])</div><table class="st"><tr><th>struct Employee</th><th>emp[0]</th><th>emp[1]</th><th class="u">emp[2]</th><th class="u">...</th><th class="u">emp[99]</th></tr><tr><td>char name[50]</td><td class="v" id="m00"><span></span></td><td class="v" id="m10"><span></span></td><td class="un"></td><td class="un">...</td><td class="un"></td></tr><tr><td>float salary</td><td class="v" id="m01"><span></span></td><td class="v" id="m11"><span></span></td><td class="un"></td><td class="un">...</td><td class="un"></td></tr><tr><td>char post[50]</td><td class="v" id="m02"><span></span></td><td class="v" id="m12"><span></span></td><td class="un"></td><td class="un">...</td><td class="un"></td></tr></table><div class="note">The structure groups name, salary and post under one name. emp[100] is an array of this structure; only emp[0] and emp[1] are used because n = 2. The columns are empty at first. Click the icon of Loop 1 to fill them. Click the icon of Loop 2 to read from them.</div></div>'}
@@ -84,8 +94,15 @@ function setup(k){var p=document.getElementById('p'+k);if(k>1){Q[k]=[];resetCode
    if(i<2){
     at(900,function(){mark(B0);clr(B0,N-1);raw(B0,N-1);sub(B0,i,2);if(L)an(1,'');an(F0,'i = '+i+':  '+i+' < 2  is  TRUE');out+='\nEmployee '+(i+1)+'\n';scr(sid,out);an(B0,'prints Employee '+(i+1)+' (i + 1)');nt('i = '+i+', so the loop works on emp['+i+'].')});
     for(var j=0;j<3;j++){(function(j){var row=[NAME,SAL,POST][j];
-     if(L){at(900,function(){mark(row);sub(row,i,2);out+=['Enter Name: ','Enter Salary: ','Enter Post: '][j]+'<i>'+D[i][j]+'</i>\n';scr(sid,out);an(row,'user typed '+D[i][j]+' -> goes to emp['+i+'].'+F[j]);nt('scanf() stores "'+D[i][j]+'" in emp['+i+'].'+F[j]+' (see the table at the top).')});at(700,function(){setF(i,j,D[i][j])});}
-     else{at(900,function(){mark(row);sub(row,i,2);hl(document.getElementById('m'+i+j));out+=['Name: ','Salary: ','Post: '][j]+D[i][j]+(j==1?'.00':'')+'\n';scr(sid,out);an(row,'emp['+i+'].'+F[j]+' = '+D[i][j]);nt('printf() reads emp['+i+'].'+F[j]+' from the table at the top and prints it.')});}
+     if(L){var pr=['Enter Name: ','Enter Salary: ','Enter Post: '][j];
+      at(900,function(){mark(row);sub(row,i,2);scr(sid,out+pr+'_')});
+      at(900,function(){out+=pr+'<i>'+D[i][j]+'</i>\n';scr(sid,out)});
+      at(700,function(){fly(k,document.getElementById(sid),document.getElementById('m'+i+j),D[i][j],function(){setF(i,j,D[i][j])})});
+      at(1200,function(){})}
+     else{var pf=['Name: ','Salary: ','Post: '][j],vv=D[i][j]+(j==1?'.00':'');
+      at(900,function(){mark(row);sub(row,i,2);popCell(i,j,true)});
+      at(700,function(){fly(k,document.getElementById('m'+i+j),document.getElementById(sid),vv,function(){scr(sid,out+pf+'<span class="pop">'+vv+'</span>\n');out+=pf+vv+'\n'})});
+      at(1200,function(){})}
     })(j)}
     at(1000,function(){mark(F0);clr(B0,N-1);raw(B0,N-1);an(F0,'i++  ->  i = '+(i+1));nt('i++ makes i = '+(i+1)+'. The condition is checked again.')});
    } else {at(1000,function(){mark(F0);clr(B0,N-1);an(F0,'i = 2, n = 2: loop stops');nt(L?'The loop is finished. Now Loop 2 can run (click its icon).':'The loop is finished. The program ends with return 0.')});
