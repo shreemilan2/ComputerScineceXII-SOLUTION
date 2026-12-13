@@ -1,5 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 4 - Structure Program (Interactive)</title>
 <style>
+.st td.brx{border:0!important;background:#fff!important}.st td.brace{background:#fff;border:0;border-top:3px solid #1F3A8A;color:#1F3A8A;font:bold 14px Arial,sans-serif;text-align:center;white-space:normal;height:auto}
+
 .hid{display:none!important}.cpop{animation:cellpop .8s}@keyframes cellpop{0%{opacity:0;background:#ffe066}100%{opacity:1}}
 
 .vars{margin:0 0 8px}.vb{display:inline-block;border:2px solid #1F3A8A;border-radius:6px;padding:3px 12px;margin-right:12px;font:bold 15px Menlo,Consolas,monospace;background:#EEF2FB}.vb b{display:inline-block;min-width:22px;text-align:center;color:#14532D;background:#fff;border:1px solid #1F3A8A;margin-left:4px;padding:0 6px}
@@ -63,6 +65,7 @@ function tbl(){var h='<div class="t">Memory</div><div class="vars hid" id="vars"
  for(var r=0;r<3;r++){h+='<tr class="rr hid" id="rr'+r+'"><td>'+rl[r]+'</td>';
   for(var c=0;c<5;c++){if(c<2)h+='<td class="cc v hid" data-c="'+c+'" id="m'+c+r+'"><span></span></td>';else h+='<td class="cc un hid" data-c="'+c+'">'+(c==3?'...':'')+'</td>'}
   h+='</tr>'}
+ h+='<tr><td class="cc brx hid" data-c="4"></td><td class="cc brace hid" data-c="4" colspan="5">emp[100] = 100 structures, emp[0] to emp[99]. Each one holds name + salary + post.</td></tr>';
  return h+'</table>'}
 function cp(e){e.classList.remove('hid');e.classList.remove('cpop');void e.offsetWidth;e.classList.add('cpop')}
 function showTh(){cp(document.getElementById('th0'))}
