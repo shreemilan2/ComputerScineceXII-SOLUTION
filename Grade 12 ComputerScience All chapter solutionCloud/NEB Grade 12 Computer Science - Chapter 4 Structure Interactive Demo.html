@@ -1,5 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 4 - Structure Program (Interactive)</title>
 <style>
+.fnb{display:none;margin-left:12px;padding:2px 10px;border-radius:6px;font:bold 14px Arial,sans-serif}.fnb.on{display:inline-block;animation:popin .6s ease-out}.fnb.pf{background:#DCE8FF;color:#1F3A8A;border:2px solid #1F3A8A}.fnb.sf{background:#FFE9C7;color:#8A4B00;border:2px solid #C27A00}
+
 .stp{display:inline-block;white-space:nowrap;color:#B91C1C;font:bold 16px Arial,sans-serif;vertical-align:middle;border:2px solid #B91C1C;border-radius:6px;padding:2px 10px;background:#FDE8E8}
 
 .rs.no{background:#FDE8E8;border-color:#B91C1C;color:#B91C1C;font-size:18px}.vb.bad{border-color:#B91C1C;background:#FDE8E8;color:#B91C1C}.vb.bad b{color:#B91C1C;border-color:#B91C1C}
@@ -110,14 +112,18 @@ function setup(k){var p=document.getElementById('p'+k);if(k>1){Q[k]=[];resetCode
   var L=(k==2);
   if(!L){for(var i=0;i<2;i++)for(var j=0;j<3;j++){var e=document.getElementById('m'+i+j);if(e)e.querySelector('span').textContent=D[i][j]}showAll();unbad();document.getElementById('vn').textContent='2';document.getElementById('vi').textContent='?'}else resetMem();
   var sid='s'+k;
-  p.innerHTML='<div><div class="t">'+(L?'Loop 1: the user types, the data goes into the table at the top':'Loop 2: the data goes from the table at the top to the screen')+'</div><div class="lab">User screen</div><div class="scr" id="'+sid+'"></div><div class="note" id="n'+k+'"></div></div>';
+  p.innerHTML='<div><div class="t">'+(L?'Loop 1: the user types, the data goes into the table at the top':'Loop 2: the data goes from the table at the top to the screen')+'</div><div class="lab">User screen <span class="fnb" id="fn'+k+'"></span></div><div class="scr" id="'+sid+'"></div><div class="note" id="n'+k+'"></div></div>';
   var out=L?'':'\n--- Employee Details ---\n',t=400,nt=function(x){document.getElementById('n'+k).innerHTML=x};
   var V=function(id,v){var e=document.getElementById(id+k);e.textContent=v;e.parentNode.classList.remove('hl');void e.parentNode.offsetWidth;e.parentNode.classList.add('hl')};
   var sub=function(q,iv,nv){var e=document.getElementById('c'+k+'_'+q).querySelector('.tx');if(!e.dataset.o)e.dataset.o=e.innerHTML;var h=e.dataset.o,B=function(x){return '<b class="val">'+x+'</b>'};h=h.replace('emp[i]','emp['+B(iv)+']').replace('i &lt; n',B(iv)+' &lt; '+(nv==null?'n':B(nv))).replace('i + 1',B(iv)+' + 1');e.innerHTML=h};
   var raw=function(a,z){for(var q=a;q<=z;q++){var e=document.getElementById('c'+k+'_'+q);if(!e)continue;e=e.querySelector('.tx');if(e.dataset.o)e.innerHTML=e.dataset.o}};
   var at=function(d,fn){Q[k].push([d,fn])};
   var N=L?14:9;
-  var mark=function(n){for(var q=0;q<N;q++){var e=document.getElementById('c'+k+'_'+q);if(e)e.classList.toggle('cur',q==n)}};
+  var mark=function(n){for(var q=0;q<N;q++){var e=document.getElementById('c'+k+'_'+q);if(e)e.classList.toggle('cur',q==n)}
+   var t=(document.getElementById('c'+k+'_'+n)||{textContent:''}).textContent,f=document.getElementById('fn'+k);if(!f)return;f.className='fnb';void f.offsetWidth;
+   if(t.indexOf('scanf(')>=0){f.className='fnb sf on';f.innerHTML='scanf() is running &rarr; the input is stored in memory'}
+   else if(t.indexOf('printf(')>=0){f.className='fnb pf on';f.innerHTML='printf() is running &rarr; '+(L&&n>3?'the text is shown on the screen':(L?'the text is shown on the screen':'the data is read from memory and shown on the screen'))}
+   else{f.innerHTML=''}};
   var an=function(n,x){var e=document.getElementById('c'+k+'_'+n);if(e)e.querySelector('.an').textContent=x?'// '+x:''};
   var clr=function(from,to){for(var q=from;q<=to;q++)an(q,'')};
   var F0=L?5:1, B0=L?6:2, VAR=L?2:-1, NAME=L?8:3, SAL=L?10:4, POST=L?12:5;
