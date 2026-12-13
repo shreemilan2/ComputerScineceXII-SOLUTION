@@ -141,7 +141,7 @@ function setup(k){var p=document.getElementById('p'+k);if(k>1){Q[k]=[];resetCode
       at(1300,function(){})}
      else{var pf=['Name: ','Salary: ','Post: '][j],vv=D[i][j]+(j==1?'.00':'');
       at(1500,function(){mark(row);sub(row,i,2);popCell(i,j,true)});
-      at(900,function(){fly(k,document.getElementById('m'+i+j),document.getElementById(sid),vv,function(){scr(sid,out+pf+'<span class="pop">'+vv+'</span>\n');out+=pf+vv+'\n'})});
+      at(900,function(){fly(k,document.getElementById('m'+i+j),document.getElementById(sid),vv,function(){scr(sid,out+pf+'<i class="pop">'+vv+'</i>\n');out+=pf+'<i>'+vv+'</i>\n'})});
       at(1200,function(){})}
     })(j)}
     at(1600,function(){mark(F0);clr(B0,N-1);raw(B0,N-1);an(F0,'i++  ->  i = '+(i+1));flyI(k,F0,i+1);nt('i++ makes i = '+(i+1)+'. The condition is checked again.')});
