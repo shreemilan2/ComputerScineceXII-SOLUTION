@@ -60,6 +60,9 @@ details.dg{margin:8px 0}details.dg summary{cursor:pointer;color:#1F3A8A;font-wei
 .np .no{flex:none;width:2.2em;text-align:right;color:#8a93a6;padding-right:8px;user-select:none}
 .np .ck{flex:none;width:1.4em;color:#15803D;font-weight:bold;font-family:Arial}.np .ck.tk{animation:popin .5s}
 .np .ln.cur .no{color:#8A4B00;font-weight:bold}
+.np .tp{border:2px dashed #7a8bb5;border-radius:8px;padding:4px 10px;margin-bottom:6px;background:#F6F8FD;display:inline-block;margin-right:8px;vertical-align:top;font:13px Menlo,Consolas,monospace}
+.np .tn{font-weight:bold;color:#1F3A8A}.np .tr{padding-left:18px;color:#333}.np .tr.new{animation:popin .6s;background:#FFF1C2}
+.np .tnote{font:12px Arial,sans-serif;color:#666;margin:2px 0 6px}
 </style></head><body><script>(function(){
 var UID=0;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -151,7 +154,24 @@ function fly(from,to,txt,cb,sp){
  setTimeout(function(){c.remove();cb&&cb()},800/sp+30)}
 function pop(el,cls){if(!el)return;el.classList.remove('pop','big');void el.offsetWidth;el.classList.add(cls||'pop')}
 // ---- player
+function addPre(D){
+ var src=D.src,first=D.steps.length?D.steps[0].l:src.length+1,types=[],cur=null,pre=[];
+ function snap(){return JSON.parse(JSON.stringify(types))}
+ for(var i=1;i<first;i++){var t=src[i-1],m;
+  if(cur){ if(/^\s*\}\s*\w*\s*;/.test(t)){cur.done=true;pre.push({l:i,ty:snap()});cur=null}
+   else if(t.trim()!==''){var fm=t.trim().replace(/;$/,'');cur.fields.push(fm);pre.push({l:i,ty:snap()})}
+   continue}
+  if((m=/^\s*(struct|union)\s+(\w+)\s*\{\s*$/.exec(t))){cur={kw:m[1],name:m[2],fields:[],done:false};types.push(cur);pre.push({l:i,ty:snap()});continue}
+  if(/^\s*#/.test(t)){pre.push({l:i,ty:snap()})}}
+ var full=snap();
+ D.full=full;
+ D.steps=pre.map(function(p){return {l:p.l,f:'',d:0,fr:[],o:'',ty:p.ty,pv:1}}).concat(D.steps);
+ return D}
+function typesHTML(ty){if(!ty||!ty.length)return '';
+ return ty.map(function(t){var rows=t.fields.map(function(f,ix){return '<div class="tr'+(ix==t.fields.length-1&&!t.done?' new':'')+'">'+esc(f)+';</div>'}).join('');
+  return '<div class="tp"><div class="tn">'+esc(t.kw)+' '+esc(t.name)+' {</div>'+rows+(t.done?'<div class="tn">};</div>':'')+'</div>'}).join('')+'<div class="tnote">Structure template (blueprint): memory is taken only when a variable of this type is declared.</div>'}
 window.NEB=function(root,D){
+ addPre(D);
  var u=++UID,N=D.steps.length,src=D.src.slice(),sp=1,i=0,ph=0,playing=false,tm=null,flying=[],gen=0;
  while(src.length&&src[src.length-1].trim()==='')src.pop();var usesFile=/fopen|remove\(|rename\(/.test(src.join('\n'));
  var nodes=NODES.filter(function(n){return hasFn(src.join('\n'),n[0])});
@@ -170,7 +190,8 @@ window.NEB=function(root,D){
  function lnEl(k){return document.getElementById('l'+u+'_'+k)}
  function clearLines(){root.querySelectorAll('.ln').forEach(function(e){e.classList.remove('cur');var t=e.querySelector('.tx');if(t.dataset.o)t.innerHTML=t.dataset.o;e.querySelector('.tg').innerHTML=''})}
  function markDone(upto){var seen={};for(var j=0;j<upto&&j<N;j++)seen[D.steps[j].l]=1;root.querySelectorAll('.ln').forEach(function(e,ix){var on=!!seen[ix+1],c=e.querySelector('.ck');if(on&&!c.textContent){c.textContent='\u2714';c.classList.remove('tk');void c.offsetWidth;c.classList.add('tk')}else if(!on)c.textContent=''})}
- function renderMem(fr){mem.innerHTML=memHTML(fr,u)}
+ function postTy(k){return k<0?[]:(D.steps[k].ty||D.full)}
+ function renderMem(fr,ty){mem.innerHTML=typesHTML(ty)+memHTML(fr,u)}
  function renderFiles(f,fresh){if(!filesEl)return;var ks=Object.keys(f);if(!ks.length){filesEl.innerHTML='<div class="nof">(no file yet)</div>';return}
   filesEl.innerHTML=ks.map(function(n){return '<div class="fb"><div class="fn">'+esc(n)+'</div><pre>'+esc(f[n])+'</pre></div>'}).join('');
   if(fresh)filesEl.querySelectorAll('.fb').forEach(function(e){pop(e,'fpop')})}
@@ -210,7 +231,7 @@ window.NEB=function(root,D){
   markDone(k+1);var s=D.steps[k],t=src[s.l-1],pf=pre(k),po=s.fr,spd=quick?Math.max(sp,2):sp,myGen=gen;
   var fl=s.fl!==undefined?files(k):null,fl0=filesBefore(k);
   var A=flat(pf),B=flat(po);
-  renderMem(po);
+  renderMem(po,postTy(k));
   // pop changed
   var delayed={};
   var isScan=/(?<![fs])scanf\s*\(/.test(t),isFS=hasFn(t,'fscanf'),isFP=hasFn(t,'fprintf'),isP=/(?<![fs])printf\s*\(/.test(t)&&s.o!=='';
@@ -252,10 +273,10 @@ window.NEB=function(root,D){
   else{i++;ph=0;if(i>=N){playing=false;btnPlay.innerHTML='\u25B6';glow(0,false);root.querySelectorAll('.ln').forEach(function(e){e.classList.remove('cur')});setCnt();return}tick()}}
  function state(k,p){ // static render of step k at phase p (0 none,1 A,2 B)
   gen++;clearLines();root.querySelectorAll('.vb.bad').forEach(function(e){e.classList.remove('bad')});
-  if(k>=N){markDone(N);renderMem(N?D.steps[N-1].fr:D.init);screenTo(N,false,false);renderFiles(files(N-1),false);glow(0,false);setCnt();return}
-  if(p==0){markDone(k);renderMem(pre(k));screenTo(k,false,false);if(filesEl)renderFiles(filesBefore(k),false);glow(0,false);return}
+  if(k>=N){markDone(N);renderMem(N?D.steps[N-1].fr:D.init,postTy(N-1));screenTo(N,false,false);renderFiles(files(N-1),false);glow(0,false);setCnt();return}
+  if(p==0){markDone(k);renderMem(pre(k),postTy(k-1));screenTo(k,false,false);if(filesEl)renderFiles(filesBefore(k),false);glow(0,false);return}
   phaseA(k);if(p==2){var saveSp=sp;phaseB(k,true)}}
- function reset(){markDone(0);playing=false;clearTimeout(tm);gen++;i=0;ph=0;btnPlay.innerHTML='\u25B6';clearLines();renderMem(D.init);scr.innerHTML='';if(filesEl)renderFiles(D.files0||{},false);glow(0,false);cnt.textContent='Step 0 / '+N;document.querySelectorAll('.nchip').forEach(function(c){c.remove()})}
+ function reset(){markDone(0);playing=false;clearTimeout(tm);gen++;i=0;ph=0;btnPlay.innerHTML='\u25B6';clearLines();renderMem(D.init,[]);scr.innerHTML='';if(filesEl)renderFiles(D.files0||{},false);glow(0,false);cnt.textContent='Step 0 / '+N;document.querySelectorAll('.nchip').forEach(function(c){c.remove()})}
  $('.b2').onclick=function(){if(playing){playing=false;clearTimeout(tm);btnPlay.innerHTML='\u25B6'}else{if(i>=N)reset();playing=true;btnPlay.innerHTML='\u23F8';tick()}};
  $('.b3').onclick=reset;
  var codeEl=$('.code'),closedEl=$('.closed'),b5=$('.b5'),b6=$('.b6'),isClosed=false;
