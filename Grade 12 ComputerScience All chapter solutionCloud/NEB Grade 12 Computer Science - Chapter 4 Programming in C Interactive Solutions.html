@@ -63,6 +63,8 @@ details.dg{margin:8px 0}details.dg summary{cursor:pointer;color:#1F3A8A;font-wei
 .np .tp{border:2px dashed #7a8bb5;border-radius:8px;padding:4px 10px;margin-bottom:6px;background:#F6F8FD;display:inline-block;margin-right:8px;vertical-align:top;font:13px Menlo,Consolas,monospace}
 .np .tn{font-weight:bold;color:#1F3A8A}.np .tr{padding-left:18px;color:#333}.np .tr.new{animation:popin .6s;background:#FFF1C2}
 .np .tnote{font:12px Arial,sans-serif;color:#666;margin:2px 0 6px}
+.np .nd.npop{animation:npop .9s}@keyframes npop{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
+.np .spop{background:#ffe066;color:#000;animation:sp 1.2s}
 </style></head><body><script>(function(){
 var UID=0;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -189,6 +191,7 @@ window.NEB=function(root,D){
  function filesBefore(k){var f=D.files0||{};for(var j=0;j<k&&j<N;j++)if(D.steps[j].fl)f=D.steps[j].fl;return f}
  function lnEl(k){return document.getElementById('l'+u+'_'+k)}
  function clearLines(){root.querySelectorAll('.ln').forEach(function(e){e.classList.remove('cur');var t=e.querySelector('.tx');if(t.dataset.o)t.innerHTML=t.dataset.o;e.querySelector('.tg').innerHTML=''})}
+ function popNode(f){var n=root.querySelector('.nd[data-f="'+f+'"]');if(n){n.classList.remove('npop');void n.offsetWidth;n.classList.add('npop')}}
  function markDone(upto){var seen={};for(var j=0;j<upto&&j<N;j++)seen[D.steps[j].l]=1;root.querySelectorAll('.ln').forEach(function(e,ix){var on=!!seen[ix+1],c=e.querySelector('.ck');if(on&&!c.textContent){c.textContent='\u2714';c.classList.remove('tk');void c.offsetWidth;c.classList.add('tk')}else if(!on)c.textContent=''})}
  function postTy(k){return k<0?[]:(D.steps[k].ty||D.full)}
  function renderMem(fr,ty){mem.innerHTML=typesHTML(ty)+memHTML(fr,u)}
@@ -244,7 +247,7 @@ window.NEB=function(root,D){
   var fe=mem.querySelectorAll('.fr');if(po.length>pf.length)pop(fe[fe.length-1],'slide');
   // effects
   var wait=0;
-  if(isScan){var toks=(s.i||'').trim().split(/\s+/).filter(Boolean);screenTo(k,true,false);
+  if(isScan){var toks=(s.i||'').trim().split(/\s+/).filter(Boolean);screenTo(k,true,false);popNode('scanf');
    tgts.forEach(function(g,q){var tk=toks[q];if(tk===undefined)return;setTimeout(function(){if(myGen!=gen)return;fly(scr,document.getElementById(g.id),tk,function(){var el=document.getElementById(g.id);if(el&&delayed[g.id]!==undefined){el.textContent=delayed[g.id];el.classList.toggle('un',delayed[g.id]=='?');pop(el,'pop')}},spd)},(q*250)/spd)});
    Object.keys(delayed).forEach(function(id){if(!tgts.some(function(g){return g.id==id&&toks.length>0})){var el=document.getElementById(id);el.textContent=delayed[id];pop(el,'pop')}});
    wait=800/spd+tgts.length*250/spd}
@@ -253,8 +256,8 @@ window.NEB=function(root,D){
    screenTo(k+1,false,false);wait=800/spd+tgts.length*250/spd}
   else if(isP){var a2=(callArgs(t,'printf')||[]).slice(1),srcs=[];a2.forEach(function(x){var r=resolve(x,pf,u);if(r&&!r.leaf.u)srcs.push(r)});
    screenTo(k,false,false);
-   if(srcs.length){srcs.forEach(function(g,q){setTimeout(function(){if(myGen!=gen)return;fly(document.getElementById(g.id),scr,fmt(g.leaf),function(){if(q==srcs.length-1&&myGen==gen)screenTo(k,true,false)},spd)},(q*250)/spd)});wait=800/spd+srcs.length*250/spd}
-   else{screenTo(k,true,false);wait=300}}
+   if(srcs.length){srcs.forEach(function(g,q){setTimeout(function(){if(myGen!=gen)return;fly(document.getElementById(g.id),scr,fmt(g.leaf),function(){if(q==srcs.length-1&&myGen==gen){screenTo(k,true,false);popNode('printf')}},spd)},(q*250)/spd)});wait=800/spd+srcs.length*250/spd}
+   else{screenTo(k,true,false);popNode('printf');wait=300}}
   else if(isFP){var a3=(callArgs(t,'fprintf')||[]).slice(2),s3=[];a3.forEach(function(x){var r=resolve(x,pf,u);if(r&&!r.leaf.u)s3.push(r)});
    var fb2=filesEl;if(fl)renderFiles(fl0,false);screenTo(k+1,false,false);
    if(s3.length){s3.forEach(function(g,q){setTimeout(function(){if(myGen!=gen)return;fly(document.getElementById(g.id),filesEl,fmt(g.leaf),function(){if(q==s3.length-1&&myGen==gen&&fl)renderFiles(fl,true)},spd)},(q*250)/spd)});wait=800/spd+s3.length*250/spd}
